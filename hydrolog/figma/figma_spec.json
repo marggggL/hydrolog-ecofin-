@@ -1,0 +1,270 @@
+{
+  "$schema": "hydrolog-figma-spec/1.0",
+  "meta": {
+    "project": "HydroLog",
+    "subtitle": "Citizen water-quality sampling + public dashboard",
+    "track": "Ecology & Sustainability",
+    "purpose": "Спецификация для быстрого воссоздания интерактивного прототипа в Figma. Все размеры — для мобильного фрейма 390x844 (iPhone 14), кроме экрана Dashboard, который дублируется десктоп-фреймом 1440x1024.",
+    "howToUse": "1) Создать страницу 'HydroLog'. 2) Завести стили из designTokens. 3) Собрать компоненты из 'components'. 4) Создать фреймы из 'screens'. 5) Связать переходы из 'prototypeFlows' (триггер on-click, анимация Smart Animate 300ms ease-out)."
+  },
+
+  "designTokens": {
+    "colors": {
+      "green-600":  "#2E9E5B",
+      "green-100":  "#E4F2EA",
+      "blue-700":   "#1F6F9C",
+      "blue-100":   "#E2EEF4",
+      "amber-500":  "#E0A32E",
+      "red-500":    "#D24B4B",
+      "ink-900":    "#16323D",
+      "ink-500":    "#5A7178",
+      "bg-50":      "#F4F7F6",
+      "white":      "#FFFFFF"
+    },
+    "semantic": {
+      "risk.clean": "green-600",
+      "risk.moderate": "amber-500",
+      "risk.contaminated": "red-500",
+      "brand.primary": "blue-700",
+      "brand.accent": "green-600"
+    },
+    "typography": {
+      "fontFamily": "Inter",
+      "styles": {
+        "display": { "size": 28, "weight": 700, "lineHeight": 34 },
+        "h1":      { "size": 20, "weight": 700, "lineHeight": 26 },
+        "h2":      { "size": 16, "weight": 600, "lineHeight": 22 },
+        "body":    { "size": 14, "weight": 400, "lineHeight": 20 },
+        "caption": { "size": 12, "weight": 400, "lineHeight": 16 },
+        "button":  { "size": 15, "weight": 600, "lineHeight": 20 }
+      }
+    },
+    "radii": { "sm": 8, "md": 12, "lg": 20, "pill": 999 },
+    "spacing": [4, 8, 12, 16, 24, 32],
+    "elevation": {
+      "card": "0 1 4 rgba(0,0,0,0.08)",
+      "modal": "0 8 32 rgba(0,0,0,0.20)"
+    }
+  },
+
+  "components": [
+    {
+      "name": "Button/Primary",
+      "size": [342, 48],
+      "fill": "blue-700",
+      "text": { "style": "button", "color": "white" },
+      "radius": "md",
+      "variants": ["default", "pressed", "disabled"]
+    },
+    {
+      "name": "Button/Secondary",
+      "size": [342, 48],
+      "fill": "blue-100",
+      "text": { "style": "button", "color": "blue-700" },
+      "radius": "md"
+    },
+    {
+      "name": "RiskBadge",
+      "description": "Пилюля статуса риска",
+      "size": [96, 28],
+      "radius": "pill",
+      "variants": {
+        "clean":        { "fill": "green-600", "label": "ЧИСТО" },
+        "moderate":     { "fill": "amber-500", "label": "УМЕРЕННО" },
+        "contaminated": { "fill": "red-500",   "label": "ЗАГРЯЗНЕНО" }
+      }
+    },
+    {
+      "name": "ResultCard",
+      "description": "Карточка результата измерения",
+      "size": [342, 220],
+      "fill": "white",
+      "radius": "md",
+      "elevation": "card",
+      "slots": ["QualityGauge", "RiskBadge", "ParameterRow x3", "sourceText"]
+    },
+    {
+      "name": "QualityGauge",
+      "description": "Кольцевой индикатор индекса качества 0..100",
+      "size": [90, 90],
+      "spec": "SVG-кольцо: фон #E6ECEA, дуга цвета риска, по центру число индекса (display)"
+    },
+    {
+      "name": "ParameterRow",
+      "description": "Строка показателя датчика",
+      "size": [310, 36],
+      "radius": "sm",
+      "slots": ["statusDot", "label", "valueBold"],
+      "variants": ["safe", "warning", "danger"],
+      "fillByVariant": { "safe": "green-100", "warning": "#FBF0DA", "danger": "#F7E0E0" }
+    },
+    {
+      "name": "MapPin",
+      "description": "Маркер пробы на карте",
+      "size": [22, 22],
+      "variants": ["clean", "moderate", "contaminated"],
+      "spec": "Круг с белой обводкой 2px, заливка по уровню риска"
+    },
+    {
+      "name": "StatTable",
+      "description": "Таблица последних проб на дашборде",
+      "columns": ["ID", "Дата", "Источник", "Индекс", "Риск"],
+      "rowHeight": 40
+    },
+    {
+      "name": "Modal",
+      "size": [342, 360],
+      "fill": "white",
+      "radius": "lg",
+      "elevation": "modal",
+      "slots": ["title", "body", "Button/Primary", "closeIcon"]
+    },
+    {
+      "name": "IconStatus",
+      "set": ["check-circle (green)", "alert-triangle (amber)", "x-octagon (red)", "bluetooth", "gps", "camera"]
+    }
+  ],
+
+  "screens": [
+    {
+      "id": "01_onboarding",
+      "name": "Onboarding",
+      "frame": [390, 844],
+      "background": "linear-gradient(160deg, blue-700, green-600)",
+      "elements": [
+        { "type": "logo", "text": "HydroLog", "style": "display", "color": "white", "y": 180 },
+        { "type": "text", "value": "Проверь воду за 10 секунд. Построй карту чистой воды вместе с соседями.", "style": "body", "color": "white", "y": 240 },
+        { "type": "illustration", "value": "рука с прибором-стиком в воде", "y": 320 },
+        { "type": "carouselDots", "count": 3, "y": 690 },
+        { "type": "Button/Primary", "label": "Начать", "y": 730, "action": "goto 02_capture" },
+        { "type": "linkButton", "label": "У меня уже есть аккаунт", "y": 790 }
+      ]
+    },
+    {
+      "id": "02_capture",
+      "name": "Capture",
+      "frame": [390, 844],
+      "background": "bg-50",
+      "elements": [
+        { "type": "appBar", "title": "Новое измерение" },
+        { "type": "card", "title": "Шаг 1 · Подключите прибор", "children": [
+          { "type": "Button/Secondary", "label": "Считать по Bluetooth", "icon": "bluetooth", "action": "show modal_ble" },
+          { "type": "caption", "value": "или введите показания вручную" }
+        ]},
+        { "type": "inputGroup", "fields": [
+          { "label": "pH", "placeholder": "6.8" },
+          { "label": "TDS, ppm", "placeholder": "540" },
+          { "label": "Мутность, NTU", "placeholder": "3.1" }
+        ]},
+        { "type": "card", "title": "Шаг 2 · Где проба", "children": [
+          { "type": "row", "items": ["GPS captured: 51.16, 71.45", "icon: gps"] },
+          { "type": "select", "label": "Тип источника", "options": ["Колодец", "Скважина", "Река", "Озеро", "Водопровод"] },
+          { "type": "Button/Secondary", "label": "Добавить фото пробы", "icon": "camera" }
+        ]},
+        { "type": "Button/Primary", "label": "Анализировать", "action": "goto 03_result" }
+      ]
+    },
+    {
+      "id": "modal_ble",
+      "name": "Modal · BLE pairing",
+      "frame": [342, 360],
+      "isModal": true,
+      "elements": [
+        { "type": "title", "value": "Поиск устройства HydroLog" },
+        { "type": "spinner" },
+        { "type": "deviceListItem", "value": "HydroLog-Stick · -52 dBm" },
+        { "type": "Button/Primary", "label": "Подключить", "action": "close modal -> fill inputs -> 02_capture" }
+      ]
+    },
+    {
+      "id": "03_result",
+      "name": "Result",
+      "frame": [390, 844],
+      "background": "bg-50",
+      "elements": [
+        { "type": "appBar", "title": "Результат" },
+        { "type": "ResultCard", "data": {
+          "qualityIndex": 58, "risk": "moderate",
+          "params": [
+            { "name": "pH", "value": "6.3", "variant": "warning" },
+            { "name": "TDS", "value": "760 ppm", "variant": "warning" },
+            { "name": "Мутность", "value": "4.1 NTU", "variant": "warning" }
+          ]
+        }},
+        { "type": "photoWithBadge", "caption": "Фото пробы + бейдж риска поверх" },
+        { "type": "infoBlock", "title": "Вероятный источник", "value": "Поверхностный сток после осадков" },
+        { "type": "infoBlock", "title": "Рекомендация", "value": "Лабораторная проверка, включая тест на микропластик" },
+        { "type": "disclaimer", "value": "Скрининговая оценка, не лабораторный метод" },
+        { "type": "row", "items": [
+          { "type": "Button/Secondary", "label": "На карту", "action": "goto 04_dashboard" },
+          { "type": "Button/Primary", "label": "Источники", "action": "goto 05_source_insights" }
+        ]}
+      ]
+    },
+    {
+      "id": "04_dashboard",
+      "name": "Map / Dashboard",
+      "frame": [390, 844],
+      "desktopFrame": [1440, 1024],
+      "background": "white",
+      "elements": [
+        { "type": "appBar", "title": "Карта качества воды" },
+        { "type": "map", "spec": "Leaflet-стиль, тепловые круги MapPin по риску, кластеры при отдалении" },
+        { "type": "filterChips", "options": ["Все", "Чисто", "Умеренно", "Загрязнено", "За 7 дней"] },
+        { "type": "statStrip", "values": ["Проб: 248", "Загрязнено: 31", "Активных гражданских: 84"] },
+        { "type": "StatTable", "rows": 5 },
+        { "type": "Button/Primary", "label": "+ Новое измерение", "action": "goto 02_capture" }
+      ]
+    },
+    {
+      "id": "05_source_insights",
+      "name": "Source Insights",
+      "frame": [390, 844],
+      "background": "bg-50",
+      "elements": [
+        { "type": "appBar", "title": "Возможные источники" },
+        { "type": "card", "title": "Кластер риска · окраина села", "children": [
+          { "type": "rankedList", "items": [
+            "Мусорный полигон — 2.1 км (высокая корреляция)",
+            "Сельхозполя — 0.8 км (средняя)",
+            "Очистные сооружения — 4.0 км (низкая)"
+          ]}
+        ]},
+        { "type": "miniMap", "caption": "Точки проб + предполагаемые источники" },
+        { "type": "callout", "value": "Эвристика близости. Не доказательство — основание для лабораторной проверки." }
+      ]
+    },
+    {
+      "id": "06_settings",
+      "name": "Settings / About",
+      "frame": [390, 844],
+      "background": "white",
+      "elements": [
+        { "type": "appBar", "title": "Настройки и о проекте" },
+        { "type": "listRow", "label": "Калибровка прибора" },
+        { "type": "listRow", "label": "Единицы измерения" },
+        { "type": "listRow", "label": "Открытые данные / экспорт CSV" },
+        { "type": "listRow", "label": "О HydroLog и методике" },
+        { "type": "listRow", "label": "Язык: Русский / Қазақша / English" },
+        { "type": "disclaimer", "value": "HydroLog — скрининговый гражданский инструмент, не заменяет аккредитованную лабораторию." }
+      ]
+    }
+  ],
+
+  "prototypeFlows": [
+    { "from": "01_onboarding", "to": "02_capture",        "trigger": "on-click 'Начать'" },
+    { "from": "02_capture",    "to": "modal_ble",          "trigger": "on-click 'Считать по Bluetooth'", "animation": "move-in bottom" },
+    { "from": "modal_ble",     "to": "02_capture",         "trigger": "on-click 'Подключить'", "animation": "move-out bottom" },
+    { "from": "02_capture",    "to": "03_result",          "trigger": "on-click 'Анализировать'", "animation": "smart-animate" },
+    { "from": "03_result",     "to": "04_dashboard",       "trigger": "on-click 'На карту'" },
+    { "from": "03_result",     "to": "05_source_insights", "trigger": "on-click 'Источники'" },
+    { "from": "04_dashboard",  "to": "02_capture",         "trigger": "on-click '+ Новое измерение'" },
+    { "from": "04_dashboard",  "to": "06_settings",        "trigger": "on-click appBar gear icon" }
+  ],
+
+  "deliverableNotes": {
+    "interactivity": "Кликабельны: все кнопки, фильтр-чипы, строки таблицы (открывают Result), маркеры карты (popup). Модальное окно BLE — overlay с затемнением фона 40%.",
+    "demoFlow": "Onboarding -> Capture -> (BLE modal) -> Result -> Dashboard — основной сценарий для живой демонстрации.",
+    "accessibility": "Контраст текста ≥ 4.5:1; статус дублируется иконкой, не только цветом (для дальтоников)."
+  }
+}

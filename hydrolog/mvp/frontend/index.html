@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HydroLog — Народный мониторинг воды</title>
+
+  <!-- Leaflet: open-source map library -->
+  <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --green: #2e9e5b;
+      --blue:  #1f6f9c;
+      --amber: #e0a32e;
+      --red:   #d24b4b;
+      --ink:   #16323d;
+      --bg:    #f4f7f6;
+      --card:  #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--ink);
+    }
+    header {
+      background: linear-gradient(120deg, var(--blue), var(--green));
+      color: #fff; padding: 18px 24px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p  { margin: 4px 0 0; opacity: .9; font-size: 13px; }
+    main {
+      display: grid; grid-template-columns: 360px 1fr; gap: 16px;
+      padding: 16px; max-width: 1200px; margin: 0 auto;
+    }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    h2 { font-size: 15px; margin: 0 0 12px; }
+    label { display: block; font-size: 12px; margin: 10px 0 3px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 8px; border: 1px solid #cdd8d6;
+      border-radius: 7px; font-size: 13px; font-family: inherit;
+    }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    button {
+      cursor: pointer; border: 0; border-radius: 8px; font-weight: 600;
+      padding: 10px; font-size: 13px;
+    }
+    .btn-ble  { background: #e7f0ee; color: var(--blue); width: 100%; margin-top: 12px; }
+    .btn-go   { background: var(--green); color: #fff; width: 100%; margin-top: 10px; }
+    #map { height: 420px; border-radius: 12px; }
+    .result-empty { color: #8aa0a0; font-size: 13px; }
+    .gauge-wrap { display: flex; align-items: center; gap: 14px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      color: #fff; font-size: 12px; font-weight: 700;
+    }
+    .param {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-radius: 7px; margin-top: 6px; font-size: 13px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .muted { font-size: 11px; color: #7a8f8f; margin-top: 10px; line-height: 1.4; }
+    .photo-preview { max-width: 100%; border-radius: 8px; margin-top: 10px; }
+    .legend span { font-size: 11px; margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HydroLog — народный мониторинг качества воды</h1>
+    <p>Окуни датчик, нажми кнопку, отметь точку на карте. Открытые данные для всех.</p>
+  </header>
+
+  <main>
+    <!-- ===== LEFT: capture form ===== -->
+    <section class="card">
+      <h2>1 · Новое измерение</h2>
+      <form id="reading-form">
+        <div class="row">
+          <div>
+            <label>pH</label>
+            <input type="number" step="0.1" name="ph" id="ph" required />
+          </div>
+          <div>
+            <label>TDS, ppm</label>
+            <input type="number" step="1" name="tds" id="tds" required />
+          </div>
+          <div>
+            <label>Мутность, NTU</label>
+            <input type="number" step="0.1" name="turbidity" id="turbidity" required />
+          </div>
+        </div>
+
+        <button type="button" class="btn-ble" id="ble-btn">
+          📶 Считать с устройства HydroLog (BLE)
+        </button>
+
+        <div class="row">
+          <div>
+            <label>Широта</label>
+            <input type="number" step="0.0001" name="lat" id="lat" />
+          </div>
+          <div>
+            <label>Долгота</label>
+            <input type="number" step="0.0001" name="lon" id="lon" />
+          </div>
+          <div>
+            <label>Глубина, м</label>
+            <input type="number" step="0.1" name="depth" id="depth" />
+          </div>
+        </div>
+
+        <label>Тип источника</label>
+        <select name="source_type" id="source_type">
+          <option value="well">Колодец</option>
+          <option value="borehole">Скважина</option>
+          <option value="river">Река / ручей</option>
+          <option value="lake">Озеро / пруд</option>
+          <option value="tap">Водопровод</option>
+          <option value="unknown">Другое</option>
+        </select>
+
+        <label>Комментарий</label>
+        <textarea name="comment" id="comment" rows="2"
+                  placeholder="Напр.: рядом мусорный полигон"></textarea>
+
+        <label>Фото пробы (необязательно)</label>
+        <input type="file" name="photo" id="photo" accept="image/*" />
+
+        <button type="submit" class="btn-go">Анализировать</button>
+      </form>
+      <p class="muted">
+        HydroLog — скрининговый прибор. Он не заменяет лабораторию и не
+        детектирует микропластик напрямую: мутность и TDS используются как
+        косвенные индикаторы загрязнения.
+      </p>
+    </section>
+
+    <!-- ===== RIGHT: result + map ===== -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <section class="card" id="result-card">
+        <h2>2 · Результат</h2>
+        <p class="result-empty" id="result-empty">
+          Заполните форму и нажмите «Анализировать».
+        </p>
+        <div id="result-body" style="display:none;"></div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Карта загрязнений (открытые данные)</h2>
+        <div class="legend" style="margin-bottom:8px;">
+          <span><b style="color:var(--green)">●</b> чисто</span>
+          <span><b style="color:var(--amber)">●</b> умеренно</span>
+          <span><b style="color:var(--red)">●</b> загрязнено</span>
+        </div>
+        <div id="map"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

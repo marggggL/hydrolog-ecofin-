@@ -1,0 +1,12 @@
+{
+  "name": "hydrolog-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HydroLog public dashboard — static citizen water-quality map",
+  "scripts": {
+    "start": "npx --yes serve -s . -l 5173",
+    "start:python": "python -m http.server 5173"
+  },
+  "keywords": ["water", "citizen-science", "ecology", "leaflet"],
+  "license": "MIT"
+}

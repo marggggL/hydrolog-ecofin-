@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./mvp/backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mvp/backend/uploads:/app/uploads
+
+  frontend:
+    image: python:3.11-slim
+    working_dir: /site
+    command: python -m http.server 5173
+    volumes:
+      - ./mvp/frontend:/site
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
